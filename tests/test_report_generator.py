@@ -87,12 +87,14 @@ class ReportGeneratorTests(unittest.TestCase):
         at_threshold = self.make_event(2, "At", 80)
         above = self.make_event(3, "Above", 81)
 
-        self.assertEqual(
-            ReportGenerator.get_venues_near_capacity(
-                [below, at_threshold, above], 80
-            ),
-            [above],
-        )
+        for event, qualifies in (
+            (below, False),
+            (at_threshold, False),
+            (above, True),
+        ):
+            with self.subTest(event=event.event_name):
+                result = ReportGenerator.get_venues_near_capacity([event], 80)
+                self.assertEqual(result, [event] if qualifies else [])
         self.assertEqual(ReportGenerator.get_venues_near_capacity([], 80), [])
         for invalid_threshold in (True, -1, 101, float("nan"), float("inf")):
             with self.subTest(threshold=invalid_threshold):

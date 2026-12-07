@@ -1,0 +1,8 @@
+[database]
+hostname = localhost
+database = EventProDB
+username = sa
+password = REPLACE_WITH_YOUR_SA_PASSWORD
+port = 1433
+driver = ODBC Driver 18 for SQL Server
+trust_server_certificate = yes

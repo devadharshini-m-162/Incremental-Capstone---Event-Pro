@@ -37,3 +37,7 @@ class VipTicket(Ticket):
     @perks.setter
     def perks(self, value: list[str]) -> None:
         self._perks = list(value)
+
+    def issue(self) -> str:
+        message = super().issue()
+        return f"{message} VIP perks: {', '.join(self._perks)}." if self._perks else message

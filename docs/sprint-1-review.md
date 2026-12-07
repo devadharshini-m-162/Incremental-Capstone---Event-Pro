@@ -1,7 +1,5 @@
 # Sprint 1 Review
 
-Date: 2026-12-07
-
 ## Demo Evidence
 
 - Created the `EventProDB` schema in SQL Server and confirmed the database context.

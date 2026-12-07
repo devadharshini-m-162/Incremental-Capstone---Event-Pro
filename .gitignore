@@ -5,5 +5,8 @@ __pycache__/
 .env
 .env.*
 !.env.example
+config.ini
+/EventPro_CaseStudy.docx
+/EventPro_Jira_Import.csv
 /.directory
 .~lock.*#

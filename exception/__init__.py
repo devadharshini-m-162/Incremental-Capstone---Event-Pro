@@ -1,5 +1,7 @@
 from exception.domain_errors import (
+	DatabaseOperationError,
 	DuplicateAttendeeError,
+	EventProError,
 	EventCancellationError,
 	EventNotFoundError,
 	InvalidTicketPriceError,
@@ -9,7 +11,9 @@ from exception.domain_errors import (
 )
 
 __all__ = [
+	"DatabaseOperationError",
 	"DuplicateAttendeeError",
+	"EventProError",
 	"EventCancellationError",
 	"EventNotFoundError",
 	"InvalidTicketPriceError",

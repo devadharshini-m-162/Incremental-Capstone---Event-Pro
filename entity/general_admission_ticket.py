@@ -15,6 +15,7 @@ class GeneralAdmissionTicket(Ticket):
         attendee: Attendee | None = None,
         price: Money | Decimal = Money(Decimal("0.00")),
         purchase_date: datetime | None = None,
+        ticket_type: str = "General Admission",
     ) -> None:
         super().__init__(
             ticket_id=ticket_id,
@@ -23,7 +24,11 @@ class GeneralAdmissionTicket(Ticket):
             price=price,
             purchase_date=purchase_date,
         )
+        self._ticket_type = ticket_type
 
     @property
     def ticket_type(self) -> str:
-        return "General Admission"
+        return self._ticket_type
+
+    def issue(self) -> str:
+        return super().issue()

@@ -5,6 +5,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
+from exception.domain_errors import InvalidTicketPriceError
 from entity.money import Money, as_money
 
 if TYPE_CHECKING:
@@ -27,7 +28,7 @@ class Ticket(ABC):
         self._price = as_money(price)
         self._purchase_date = purchase_date
         if self._price.amount < 0:
-            raise ValueError("Ticket price cannot be negative.")
+            raise InvalidTicketPriceError("Ticket price cannot be negative.")
         self._is_issued = False
         self._is_refunded = False
         self._sale_counted = False
@@ -69,7 +70,7 @@ class Ticket(ABC):
     def price(self, value: Money | Decimal) -> None:
         amount = as_money(value)
         if amount.amount < 0:
-            raise ValueError("Ticket price cannot be negative.")
+            raise InvalidTicketPriceError("Ticket price cannot be negative.")
         self._price = amount
 
     @property

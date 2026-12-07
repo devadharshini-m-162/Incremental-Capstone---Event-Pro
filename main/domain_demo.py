@@ -11,12 +11,13 @@ from entity.vendor import Vendor
 from entity.vendor_booking import VendorBooking
 from entity.venue import Venue
 from entity.vip_ticket import VipTicket
+from exception import InvalidTicketPriceError, VenueCapacityExceededError
 
 
 def show_rejection(label: str, action: Callable[[], object]) -> None:
     try:
         action()
-    except ValueError as error:
+    except (ValueError, InvalidTicketPriceError, VenueCapacityExceededError) as error:
         print(f"Rejected {label}: {error}")
     else:
         raise AssertionError(f"Expected {label} to be rejected.")

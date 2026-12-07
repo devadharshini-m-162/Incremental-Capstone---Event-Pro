@@ -3,6 +3,8 @@ from __future__ import annotations
 from datetime import datetime
 from typing import TYPE_CHECKING
 
+from exception.domain_errors import EventCancellationError, VenueCapacityExceededError
+
 if TYPE_CHECKING:
     from entity.venue import Venue
 
@@ -85,9 +87,26 @@ class Event:
     def sell_ticket(self, ticket: Ticket, attendee: Attendee | None = None) -> None:
         if self._venue is None:
             raise ValueError("An event must have a venue before tickets can be sold.")
-        if ticket.event is not None and ticket.event is not self:
+        if (
+            ticket.event is not None
+            and ticket.event is not self
+            and (
+                ticket.event.event_id is None
+                or self._event_id is None
+                or ticket.event.event_id != self._event_id
+            )
+        ):
             raise ValueError("The ticket belongs to a different event.")
-        if attendee is not None and ticket.attendee is not None and ticket.attendee is not attendee:
+        if (
+            attendee is not None
+            and ticket.attendee is not None
+            and ticket.attendee is not attendee
+            and (
+                ticket.attendee.attendee_id is None
+                or attendee.attendee_id is None
+                or ticket.attendee.attendee_id != attendee.attendee_id
+            )
+        ):
             raise ValueError("The ticket belongs to a different attendee.")
         if ticket.is_issued:
             raise ValueError("The ticket has already been issued.")
@@ -95,10 +114,12 @@ class Event:
         if buyer is not None and ticket in buyer.tickets:
             raise ValueError("The attendee already has this ticket.")
         if not self._venue.has_available_capacity(1, self._tickets_sold):
-            raise ValueError("The venue has no remaining ticket capacity.")
+            raise VenueCapacityExceededError(
+                f"Event '{self._event_name}' has reached venue capacity."
+            )
 
         ticket.event = self
-        if ticket.attendee is None and buyer is not None:
+        if buyer is not None:
             ticket.attendee = buyer
         ticket.issue()
         self._tickets_sold += 1
@@ -108,11 +129,15 @@ class Event:
 
     def cancel(self) -> None:
         if self._status.casefold() == "cancelled":
-            raise ValueError("The event is already cancelled.")
+            raise EventCancellationError(
+                f"Event '{self._event_name}' cannot be cancelled; current status is {self._status}."
+            )
         if self._event_date is not None:
             now = datetime.now(self._event_date.tzinfo)
             if self._event_date < now:
-                raise ValueError("An event that has already occurred cannot be cancelled.")
+                raise EventCancellationError(
+                    f"Event '{self._event_name}' cannot be cancelled; it has already occurred."
+                )
         self._status = "Cancelled"
 
     def get_remaining_capacity(self) -> int:
